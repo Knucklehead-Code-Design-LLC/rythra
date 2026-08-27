@@ -1,0 +1,61 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Format, analyze, test, and build
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Flutter SDK
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/flutter
+          key: flutter-${{ runner.os }}-3.47.1-6655482ec06e547f90abf8ae7590466f4415978d
+      - name: Set up Flutter
+        env:
+          FLUTTER_ROOT: ${{ runner.temp }}/flutter
+          FLUTTER_VERSION: 3.47.1
+          FLUTTER_REVISION: 6655482ec06e547f90abf8ae7590466f4415978d
+        run: |
+          if [ -x "$FLUTTER_ROOT/bin/flutter" ]; then
+            test "$(git -C "$FLUTTER_ROOT" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          else
+            git init "$FLUTTER_ROOT"
+            git -C "$FLUTTER_ROOT" remote add origin https://github.com/flutter/flutter.git
+            git -C "$FLUTTER_ROOT" fetch --depth=1 origin \
+              "refs/tags/$FLUTTER_VERSION:refs/tags/$FLUTTER_VERSION"
+            git -C "$FLUTTER_ROOT" checkout --detach "refs/tags/$FLUTTER_VERSION"
+            test "$(git -C "$FLUTTER_ROOT" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          fi
+          echo "$FLUTTER_ROOT/bin" >> "$GITHUB_PATH"
+          "$FLUTTER_ROOT/bin/flutter" --version
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: dart format --output=none --set-exit-if-changed pigeons
+      - name: Verify generated Pigeon bindings
+        run: |
+          dart run pigeon --input pigeons/monitor_api.dart
+          dart format lib/core/contracts/monitor_api.g.dart
+          perl -0pi -e 's/[ \t]+$//mg; s/\n+\z/\n/' macos/Runner/MonitorApi.g.swift
+          git diff --exit-code -- \
+            lib/core/contracts/monitor_api.g.dart \
+            macos/Runner/MonitorApi.g.swift
+      - run: dart run tool/generate_tokens.dart --check
+      - run: dart run tool/check_architecture.dart
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+      - run: swift test --package-path macos/RythraMonitorAgent -Xswiftc -warnings-as-errors
+      - run: flutter build macos --debug
+      - run: flutter build macos --release

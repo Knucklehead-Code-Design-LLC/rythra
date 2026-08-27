@@ -1,0 +1,49 @@
+{
+  "source": "Rythra — Product & Design System / 02 Foundations",
+  "figmaFileKey": "piA5Tjousj5EiXTlYQdPlX",
+  "colors": {
+    "accent": "0xFF35736B",
+    "accentDark": "0xFF6FA9A0",
+    "transparent": "0x00000000",
+    "backgroundCanvas": "0xFFF7F8F8",
+    "backgroundSidebar": "0xFFEFF1F1",
+    "backgroundSelected": "0xFFD8ECE9",
+    "backgroundSurface": "0xFFFFFFFF",
+    "backgroundCanvasDark": "0xFF111717",
+    "backgroundSurfaceDark": "0xFF1B2222",
+    "borderSubtle": "0xFFDEE2E2",
+    "textPrimary": "0xFF171D1D",
+    "textSecondary": "0xFF4F5B5B",
+    "textTertiary": "0xFF6D7979",
+    "textPrimaryDark": "0xFFF6F8F8",
+    "textSecondaryDark": "0xFFE8EEEE",
+    "textSelected": "0xFF2E5D57",
+    "cpu": "0xFF3E7CB1",
+    "memory": "0xFF7A68A6",
+    "disk": "0xFF3D8C78",
+    "network": "0xFF4C8F56",
+    "statusLowBackground": "0xFFEAF4ED",
+    "statusLowForeground": "0xFF4E8A61",
+    "statusModerateBackground": "0xFFFAF1E4",
+    "statusModerateForeground": "0xFFB2762D",
+    "statusHighBackground": "0xFFF9EAEA",
+    "statusHighForeground": "0xFFB65454"
+  },
+  "numbers": {
+    "space2xs": 2,
+    "spaceXs": 4,
+    "spaceSm": 8,
+    "spaceMd": 12,
+    "spaceLg": 16,
+    "spaceXl": 24,
+    "radiusMd": 10,
+    "radiusLg": 12,
+    "radiusWindow": 14,
+    "sidebarWidth": 220
+  },
+  "sizes": {
+    "compactWindow": [880, 640],
+    "standardWindow": [1120, 700],
+    "wideWindow": [1440, 900]
+  }
+}
